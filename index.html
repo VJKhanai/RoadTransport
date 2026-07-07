@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadTransport - Smart Complaint Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Include GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="landing-nav">
+    <div class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        RoadTransport
+    </div>
+    <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#features">Features</a></li>
+    </ul>
+    <div>
+        <button onclick="login()" class="btn btn-primary">
+            Log In / Sign Up
+        </button>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title gsap-reveal">Smart Complaint Management System</h1>
+        <p class="hero-subtitle gsap-reveal">Report road issues, track resolution progress in real-time, and help us maintain safe and efficient public transportation networks.</p>
+        <div class="hero-actions gsap-reveal">
+            <button onclick="login()" class="btn btn-primary" style="padding: 16px 32px; font-size: 16px;">
+                Get Started
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+            <a href="#features" class="btn btn-secondary" style="padding: 16px 32px; font-size: 16px;">
+                Learn More
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features-section">
+    <h2 class="section-heading gsap-reveal">Why use RoadTransport?</h2>
+    
+    <div class="features-grid">
+        <div class="feature-card gsap-reveal">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </div>
+            <h3>Easy Reporting</h3>
+            <p>Citizens can easily submit complaints about road damage, traffic signals, and public transport with evidence images.</p>
+        </div>
+
+        <div class="feature-card gsap-reveal">
+            <div class="feature-icon" style="background:var(--accent-light); color:var(--accent);">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <h3>Real-time Tracking</h3>
+            <p>Track the exact status of your complaint from Submission to Assignment, Progress, and final Resolution.</p>
+        </div>
+
+        <div class="feature-card gsap-reveal">
+            <div class="feature-icon" style="background:var(--warning-light); color:var(--warning);">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <h3>Officer Resolution</h3>
+            <p>Officers receive direct assignments and can upload proof of resolution, ensuring complete transparency.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        // Hero Animations
+        gsap.fromTo(".hero-title", 
+            { y: 50, opacity: 0 }, 
+            { y: 0, opacity: 1, duration: 1, ease: "power3.out", delay: 0.2 }
+        );
+        gsap.fromTo(".hero-subtitle", 
+            { y: 30, opacity: 0 }, 
+            { y: 0, opacity: 1, duration: 1, ease: "power3.out", delay: 0.4 }
+        );
+        gsap.fromTo(".hero-actions", 
+            { y: 30, opacity: 0 }, 
+            { y: 0, opacity: 1, duration: 1, ease: "power3.out", delay: 0.6 }
+        );
+
+        // Features Scroll Animations
+        gsap.fromTo(".section-heading",
+            { y: 40, opacity: 0 },
+            { 
+                y: 0, opacity: 1, duration: 1, ease: "power3.out",
+                scrollTrigger: {
+                    trigger: ".features-section",
+                    start: "top 80%"
+                }
+            }
+        );
+
+        gsap.fromTo(".feature-card",
+            { y: 50, opacity: 0 },
+            { 
+                y: 0, opacity: 1, duration: 0.8, stagger: 0.2, ease: "power2.out",
+                scrollTrigger: {
+                    trigger: ".features-grid",
+                    start: "top 85%"
+                }
+            }
+        );
+    });
+</script>
+
+</body>
+</html>
