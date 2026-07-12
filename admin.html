@@ -175,6 +175,28 @@
             { y: 30, opacity: 0 },
             { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power2.out", delay: 0.2 }
         );
+        
+        // Add GSAP Hover Components for stat cards
+        const statCards = document.querySelectorAll(".stat-card");
+        statCards.forEach(card => {
+            card.addEventListener("mouseenter", () => {
+                gsap.to(card, { y: -5, scale: 1.02, duration: 0.3, ease: "power2.out", boxShadow: "0 10px 25px rgba(0,0,0,0.1)" });
+            });
+            card.addEventListener("mouseleave", () => {
+                gsap.to(card, { y: 0, scale: 1, duration: 0.3, ease: "power2.out", boxShadow: "0 2px 10px rgba(0,0,0,0.05)" });
+            });
+        });
+
+        // Add GSAP Hover Components for buttons
+        const buttons = document.querySelectorAll(".btn");
+        buttons.forEach(btn => {
+            btn.addEventListener("mouseenter", () => {
+                gsap.to(btn, { scale: 1.05, duration: 0.2, ease: "power1.out" });
+            });
+            btn.addEventListener("mouseleave", () => {
+                gsap.to(btn, { scale: 1, duration: 0.2, ease: "power1.out" });
+            });
+        });
     });
 </script>
 
