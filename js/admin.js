@@ -162,7 +162,7 @@ function displayAdminComplaints(complaints) {
     if (complaints.length === 0) {
         table.innerHTML = `
             <tr>
-                <td colspan="6">
+                <td colspan="7">
                     <div class="empty-state">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         <h3>No Results</h3>
@@ -179,12 +179,21 @@ function displayAdminComplaints(complaints) {
         const status = c.Status || "Submitted";
         const evidenceURL = c.ImageURL || c.imageURL || "";
         const resolutionURL = c.ResolutionURL || c.resolutionURL || "";
+        const locationURL = c.LocationURL || c.locationLink || "";
 
         let filesHTML = "";
         if(evidenceURL) filesHTML += `<a href="${evidenceURL}" target="_blank" class="btn btn-secondary btn-sm" style="margin-bottom:5px;display:block;text-align:center;">Evidence</a>`;
         if(resolutionURL) filesHTML += `<a href="${resolutionURL}" target="_blank" class="btn btn-primary btn-sm" style="display:block;text-align:center;">Proof</a>`;
         if(!evidenceURL && !resolutionURL) filesHTML = `<span style="color:var(--text-muted);font-size:12px;">No Files</span>`;
-
+        const locationHTML = locationURL
+    ? `<a href="${locationURL}"
+          target="_blank"
+          class="btn btn-secondary btn-sm">
+          Open Map
+       </a>`
+    : `<span style="color:var(--text-muted); font-size:12px;">
+          No Location
+       </span>`;
         table.innerHTML += `
             <tr>
                 <td>
@@ -192,8 +201,17 @@ function displayAdminComplaints(complaints) {
                     <div style="font-weight:600; margin-top:4px;">${c.Category || "-"}</div>
                     <div style="color:var(--text-muted); font-size:12px; max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${c.Description}">${c.Description || "-"}</div>
                 </td>
-                <td style="font-size:13px; font-weight:500;">${c.CitizenEmail || "-"}</td>
-                <td>${getStatusBadge(status)}</td>
+                <td style="font-size:13px; font-weight:500;">
+    ${c.CitizenEmail || "-"}
+</td>
+
+<td>
+    ${locationHTML}
+</td>
+
+<td>
+    ${getStatusBadge(status)}
+</td>
                 
                 <td>
                     <select id="officer-${c.ComplaintID}" class="action-select" style="width:100%; margin-bottom:8px;">
@@ -203,13 +221,24 @@ function displayAdminComplaints(complaints) {
                 
                 <td>
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <select id="admin-status-${c.ComplaintID}" class="action-select">
-                            <option ${status === "Submitted" ? "selected" : ""}>Submitted</option>
-                            <option ${status === "Assigned" ? "selected" : ""}>Assigned</option>
-                            <option ${status === "In Progress" ? "selected" : ""}>In Progress</option>
-                            <option ${status === "Resolved" ? "selected" : ""}>Resolved</option>
-                            <option ${status === "Closed" ? "selected" : ""}>Closed</option>
-                        </select>
+                        <select id="admin-status-${c.ComplaintID}" class="action-select"<select
+    id="admin-status-${c.ComplaintID}"
+    class="action-select"
+>
+    <option
+        value="Submitted"
+        ${status === "Submitted" ? "selected" : ""}
+    >
+        Submitted
+    </option>
+
+    <option
+        value="Assigned"
+        ${status === "Assigned" ? "selected" : ""}
+    >
+        Assigned
+    </option>
+</select>
                         <button class="btn btn-primary btn-sm" onclick="adminUpdateComplaint('${c.ComplaintID}', this)">
                             Save Changes
                         </button>
@@ -232,6 +261,7 @@ function filterComplaints() {
             (c.Category || "").toLowerCase().includes(search) ||
             (c.Status || "").toLowerCase().includes(search) ||
             (c.CitizenEmail || "").toLowerCase().includes(search) ||
+            (c.LocationURL || "").toLowerCase().includes(search) ||
             (c.AssignedOfficer || "").toLowerCase().includes(search)
         );
     });

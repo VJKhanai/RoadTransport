@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadCitizenData() {
     const email = localStorage.getItem("userEmail");
+
     document.getElementById("citizenEmail").innerText = email;
 
     try {
@@ -51,9 +52,34 @@ function updateStats(complaints) {
     ).length;
 
     document.getElementById("totalComplaints").innerText = total;
-    if(document.getElementById("submittedCount")) document.getElementById("submittedCount").innerText = submitted;
+    document.getElementById("submittedCount").innerText = submitted;
     document.getElementById("progressCount").innerText = progress;
     document.getElementById("resolvedCount").innerText = resolved;
+}
+
+function useCurrentLocation() {
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by this browser");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            const mapsLink =
+                `https://www.google.com/maps?q=${lat},${lng}`;
+
+            document.getElementById("locationLink").value = mapsLink;
+
+            alert("Current location added successfully");
+        },
+        error => {
+            console.error(error);
+            alert("Unable to fetch location. Please paste Google Maps link manually.");
+        }
+    );
 }
 
 async function uploadImageToS3() {
@@ -69,9 +95,6 @@ async function uploadImageToS3() {
 
     await fetch(uploadData.uploadURL, {
         method: "PUT",
-        headers: {
-            "Content-Type": "image/jpeg"
-        },
         body: file
     });
 
@@ -81,22 +104,17 @@ async function uploadImageToS3() {
 async function submitComplaint() {
     const category = document.getElementById("category").value;
     const description = document.getElementById("description").value.trim();
-    const locationLink =
-document.getElementById("locationLink").value.trim();
+    const locationLink = document.getElementById("locationLink").value.trim();
     const email = localStorage.getItem("userEmail");
 
     if (!description) {
-        alert("Please enter description");
+        alert("Please enter complaint description");
         return;
     }
 
-    const btn = document.getElementById("submitBtn");
-    const originalText = btn.innerText;
-    btn.innerText = "Submitting...";
-    btn.disabled = true;
-
     try {
         let imageURL = "";
+
         const fileInput = document.getElementById("complaintImage");
 
         if (fileInput.files.length > 0) {
@@ -112,7 +130,8 @@ document.getElementById("locationLink").value.trim();
                 category: category,
                 description: description,
                 citizenEmail: email,
-                imageURL: imageURL
+                imageURL: imageURL,
+                locationLink: locationLink
             })
         });
 
@@ -121,73 +140,66 @@ document.getElementById("locationLink").value.trim();
         if (!response.ok) {
             console.log(data);
             alert("Submit failed");
-            btn.innerText = originalText;
-            btn.disabled = false;
             return;
         }
 
-        if(typeof closeComplaintModal === "function") {
-            closeComplaintModal();
-        }
+        alert("Complaint submitted successfully");
+
+        document.getElementById("description").value = "";
+        document.getElementById("locationLink").value = "";
+        document.getElementById("complaintImage").value = "";
 
         loadCitizenData();
 
     } catch (error) {
         console.error(error);
         alert("Submit failed. Check API, CORS, or S3.");
-    } finally {
-        btn.innerText = originalText;
-        btn.disabled = false;
     }
 }
 
 function getStatusBadge(status) {
-    let cls = "status-submitted";
-    if (status === "Assigned") cls = "status-assigned";
-    if (status === "In Progress") cls = "status-progress";
-    if (status === "Resolved") cls = "status-resolved";
-    if (status === "Closed") cls = "status-closed";
+    let cls = "submitted";
 
-    return `<span class="badge ${cls}">${status}</span>`;
+    if (status === "Assigned") cls = "assigned";
+    if (status === "In Progress") cls = "progress";
+    if (status === "Resolved") cls = "resolved";
+    if (status === "Closed") cls = "closed";
+
+    return `
+        <span class="status ${cls}">
+            ${status}
+        </span>
+    `;
 }
 
 function getTracking(status) {
-    const steps = ["Submitted", "Assigned", "In Progress", "Resolved", "Closed"];
-    const current = steps.indexOf(status);
+    const progressLabels = {
+        "Submitted": "Submitted",
+        "Assigned": "Assigned to Officer",
+        "In Progress": "Work in Progress",
+        "Resolved": "Resolved",
+        "Closed": "Closed"
+    };
 
-    let html = `<div class="tracking-steps">`;
-    steps.forEach((step, index) => {
-        const isCompleted = index < current;
-        const isActive = index === current;
-        
-        let cls = "tracking-dot";
-        if (isActive) cls += " active";
-        if (isCompleted) cls += " completed";
+    const label = progressLabels[status] || "Submitted";
 
-        html += `<div class="${cls}" title="${step}">${index + 1}</div>`;
-        
-        if (index < steps.length - 1) {
-            const lineCls = (index < current) ? "tracking-line active" : "tracking-line";
-            html += `<div class="${lineCls}"></div>`;
-        }
-    });
-    html += `</div>`;
-    return html;
+    return `
+        <span class="track-active">
+            ${label}
+        </span>
+    `;
 }
 
 function renderComplaints(complaints) {
     const tbody = document.getElementById("complaintsTable");
+
     tbody.innerHTML = "";
 
     if (complaints.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="7">
-                    <div class="empty-state">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        <h3>No Complaints Found</h3>
-                        <p>You haven't filed any complaints yet.</p>
-                    </div>
+                <td colspan="10" class="empty-text">
+                    No complaints found
                 </td>
             </tr>
         `;
@@ -196,29 +208,50 @@ function renderComplaints(complaints) {
 
     complaints.forEach(c => {
         const imageURL = c.ImageURL || c.imageURL || "";
+        const locationURL = c.LocationURL || c.locationLink || "";
         const resolutionURL = c.ResolutionURL || c.resolutionURL || "";
-
-        let attachmentsHTML = "";
-        if (imageURL) attachmentsHTML += `<a href="${imageURL}" target="_blank" class="btn btn-secondary btn-sm" style="margin-right:8px;">Evidence</a>`;
-        if (resolutionURL) attachmentsHTML += `<a href="${resolutionURL}" target="_blank" class="btn btn-primary btn-sm">Proof</a>`;
-        if (!imageURL && !resolutionURL) attachmentsHTML = `<span style="color:var(--text-muted);font-size:13px;">None</span>`;
 
         tbody.innerHTML += `
             <tr>
-                <td style="font-weight:600; font-size:13px;">#${c.ComplaintID ? c.ComplaintID : "-"}</td>
-                <td><span style="font-weight:500;">${c.Category || "-"}</span></td>
-                <td><div style="max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${c.Description}">${c.Description || "-"}</div></td>
+                <td>${c.ComplaintID || "-"}</td>
+                <td>${c.Category || "-"}</td>
+                <td>${c.Description || "-"}</td>
                 <td>${getStatusBadge(c.Status || "Submitted")}</td>
                 <td>${getTracking(c.Status || "Submitted")}</td>
+
                 <td>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        ${c.AssignedOfficer && c.AssignedOfficer !== "Not Assigned" ? 
-                            `<div class="user-avatar" style="width:24px;height:24px;font-size:10px;">${c.AssignedOfficer[0].toUpperCase()}</div><span style="font-size:13px;">${c.AssignedOfficer}</span>` : 
-                            `<span style="color:var(--text-muted);font-size:13px;">Pending Assignment</span>`
-                        }
-                    </div>
+                    ${
+                        imageURL
+                        ? `<a href="${imageURL}" target="_blank">View Image</a>`
+                        : "No Image"
+                    }
                 </td>
-                <td>${attachmentsHTML}</td>
+
+                <td>
+                    ${
+                        locationURL
+                        ? `<a href="${locationURL}" target="_blank">Open Map</a>`
+                        : "No Location"
+                    }
+                </td>
+
+                <td>
+                    ${
+                        resolutionURL
+                        ? `<a href="${resolutionURL}" target="_blank">View Proof</a>`
+                        : "Pending"
+                    }
+                </td>
+
+                <td>${c.AssignedOfficer || "Not Assigned"}</td>
+
+                <td>
+                    ${
+                        c.CreatedAt
+                        ? new Date(c.CreatedAt).toLocaleString()
+                        : "-"
+                    }
+                </td>
             </tr>
         `;
     });
