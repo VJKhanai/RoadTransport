@@ -20,6 +20,7 @@
     <ul class="nav-links">
         <li><a href="#home">Home</a></li>
         <li><a href="#features">Features</a></li>
+        
     </ul>
     <div>
         <button onclick="login()" class="btn btn-primary">
@@ -87,7 +88,7 @@
         // Navbar animation
         gsap.from(".logo", { y: -20, opacity: 0, duration: 0.8, ease: "power3.out" });
         gsap.from(".nav-links li", { y: -20, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.1 });
-        gsap.from(".landing-nav .btn-primary", { y: -20, opacity: 0, duration: 0.8, ease: "power3.out", delay: 0.3 });
+        gsap.from(".landing-nav .btn-primary", { y: -5, opacity: 100, duration: 0.8, ease: "power3.out", delay: 0.3 });
 
         // Hero Animations
         gsap.fromTo(".hero-title", 
